@@ -25,7 +25,7 @@ function plan(){
  const rank=x=>latest(x.id)?.ok===false?0:latest(x.id)?2:1;
  const chosen=[];
  while(chosen.length<Math.min(S.goal,candidates.length)){
-  const score=x=>rank(x)*100+chosen.filter(y=>y.title===x.title).length*10+(x.n>20?3:0);
+  const score=x=>rank(x)*100+chosen.filter(y=>y.title===x.title).length*10+(x.v.toString().startsWith("b")?-1:x.n>20?3:0);
   const next=candidates.filter(x=>!chosen.includes(x)).sort((a,b)=>score(a)-score(b))[0];
   chosen.push(next);
  }
@@ -81,7 +81,7 @@ function home(){
 }
 function searchRows(query){
  const match=s=>s.toLowerCase().includes(query.toLowerCase().trim());
- const list=topics.filter(t=>match([t.name,sections[t.section],t.formulas,t.idea].join(' ')));
+ const list=topics.filter(t=>match([t.name,sections[t.section],t.formulas,t.idea,t.intro.start,t.intro.reason].join(' ')));
  const jobs=bank.filter(t=>match(t.title+' '+t.q));
  return list.map(t=>link('lesson/'+t.key,icon('book')+t.name,'row')).join('')+jobs.slice(0,20).map(t=>link('task/'+t.id,icon('pen')+'№ '+t.n+' · '+t.title+' · '+t.id,'row')).join('')||'<p>Ничего не найдено. Попробуй другое слово.</p>';
 }
@@ -109,17 +109,17 @@ function updateLab(){
 }
 function lesson(key,day){
  const t=course[key];if(!t)return theory();
- main.innerHTML=`<article>${day?back('home','К плану'):back('theory/'+t.section,sections[t.section])}<h1>${t.name}</h1><p class="lead">${t.idea}</p><h2>Формулы</h2>${formulaList(t)}${lab(key)}<h2>Пример</h2><p>${t.example}</p><aside><b>Обрати внимание</b>${t.trap}</aside><div class="actions">${action('read/'+key+(day?'/day':''),'К практике'+icon('next'),'btn')}${action('read/'+key+'/only',S.read.includes(key)?'Прочитано ✓':'Отметить прочитанным')}</div></article>`;
+ main.innerHTML=`<article>${day?back('home','К плану'):back('theory/'+t.section,sections[t.section])}<h1>${t.name}</h1><h2>${t.intro.question}</h2><p>${t.intro.start}</p><p>${t.intro.reason}</p><h2>Как подойти к задаче</h2><p class="lead">${t.idea}</p><h2>Формулы</h2>${formulaList(t)}${lab(key)}<h2>Пример</h2><p>${t.example}</p><aside><b>Обрати внимание</b>${t.trap}</aside><div class="actions">${action('read/'+key+(day?'/day':''),'К практике'+icon('next'),'btn')}${action('read/'+key+'/only',S.read.includes(key)?'Прочитано ✓':'Отметить прочитанным')}</div></article>`;
  updateLab();
 }
 function options(values,current){
  return values.map(([value,label])=>`<option value="${value}" ${String(value)===current?'selected':''}>${label}</option>`).join('');
 }
 function filtered(){
- return bank.filter(x=>(!filter.section||course[x.key].section===+filter.section)&&(!filter.key||x.key===filter.key)&&(!filter.number||x.n===+filter.number)&&(!filter.state||(filter.state==='new'?!latest(x.id):latest(x.id)?.ok===(filter.state==='ok')))&&(!filter.query||(x.q+' '+x.title+' '+course[x.key].name).toLowerCase().includes(filter.query.trim().toLowerCase())));
+ return bank.filter(x=>(!filter.section||course[x.key].section===+filter.section)&&(!filter.key||x.key===filter.key)&&(!filter.number||x.n===+filter.number)&&(!filter.state||(filter.state==='basic'?String(x.v).startsWith('b'):filter.state==='new'?!latest(x.id):latest(x.id)?.ok===(filter.state==='ok')))&&(!filter.query||(x.q+' '+x.title+' '+course[x.key].name).toLowerCase().includes(filter.query.trim().toLowerCase())));
 }
 function taskRows(list){
- return list.map(x=>`<div class="taskrow">${link('task/'+x.id,`<span class="number">№ ${x.n}</span><span class="grow"><strong>${x.title}</strong><small>${course[x.key].name} · ${typeof x.v==='number'?'Вариант '+x.v:'Практика '+x.v.slice(-1)}${latest(x.id)?latest(x.id).ok?' · ✓ Верно':' · Повторить':''}</small></span>`,'row')}${mark(x)}</div>`).join('')||'<p>Здесь пока нет заданий.</p>';
+ return list.map(x=>`<div class="taskrow">${link('task/'+x.id,`<span class="number">№ ${x.n}</span><span class="grow"><strong>${x.title}</strong><small>${course[x.key].name} · ${typeof x.v==='number'?'Вариант '+x.v:x.v.startsWith('b')?'С нуля · '+(+x.v.slice(-1)-2):'Практика '+x.v.slice(-1)}${latest(x.id)?latest(x.id).ok?' · ✓ Верно':' · Повторить':''}</small></span>`,'row')}${mark(x)}</div>`).join('')||'<p>Здесь пока нет заданий.</p>';
 }
 function listRefresh(){
  const list=filtered();session=list.map(x=>x.id);
@@ -133,7 +133,7 @@ function practice(key){
  <div class="filters"><input placeholder="Поиск по задачам" aria-label="Поиск по задачам" id="query" value="${esc(filter.query)}">
  ${select('section','Все разделы',sections.map((s,i)=>[i,s]))}
  ${select('number','Все номера',points.map((_,i)=>[i+1,'№ '+(i+1)]))}
- ${select('state','Все статусы',[['new','Новые'],['wrong','С ошибками'],['ok','Решённые']])}
+ ${select('state','Все задачи',[['basic','С нуля'],['new','Новые'],['wrong','С ошибками'],['ok','Решённые']])}
  ${action('clear','Сбросить','more')}</div>${key?link('practice',course[key].name+icon('close',15),'ghost'):''}
  <section id="list" class="panel"></section>`;
  listRefresh();

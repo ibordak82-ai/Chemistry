@@ -40,8 +40,15 @@ for(let i=1;i<=6;i++){
  [0,.67,24,50,.83,49,100][i]];
  for(const [j,x] of list.entries())check(x.n===j+1&&(j===20||grade(x,key[j])),x.id+' expected '+key[j]);
 }
-for(const x of bank.filter(x=>typeof x.v==='string')){
+for(const x of bank.filter(x=>String(x.v).startsWith('p'))){
  const n=+x.v.at(-1);
  check(grade(x,[n*n,12-n,500*n*n,2*n,15*n,n,200*n][+x.v[1]]),x.id);
 }
 console.log('OK:',bank.length,'tasks,',Object.keys(course).length,'topics, 6 exams');
+
+for(const x of bank.filter(x=>String(x.v).startsWith('b'))){
+ const n=+x.v.at(-1);
+ const solutions={motion:n/.5,fall:n*.1,force:n/.5,orbit:120*n/60,energy:n*1000/20,momentum:.2*n,statics:10000*n/1000,waves:n*.1,gas:.25*n,iso:120*n/2,thermo:5*(20-n),heat:Math.round(n*100000/8400)/100,field:n/.02,capacitor:n*10**2/2,current:n*2*60,magnet:n*2**2/2,optics:90-n,photon:n*20,atom:-1-(-n),measure:n*10/20};
+ check(grade(x,solutions[x.key])&&course[x.key].intro.start.length>60,x.id);
+}
+console.log('Beginner exercises OK');
