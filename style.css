@@ -162,3 +162,19 @@ h2{font-size:20px}.hero{padding:25px 21px;min-height:255px;border-radius:20px;ju
 }
 @media(max-width:359px){.metrics svg{display:none}.panel{padding:15px}.ring strong{font-size:24px}.ring em{font-size:15px}.date{max-width:72px}.sectionGrid strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.training,.training>div,.levels{display:flex;align-items:center;gap:16px}
+.training{justify-content:space-between;margin:24px 0;border:1px solid #39324e;border-radius:18px;background:linear-gradient(105deg,#221d35,#11131f);padding:22px 25px}
+.training small{margin-top:5px}
+.levels{gap:6px;flex-wrap:wrap}
+.levels button{font-size:15px;padding:8px 15px;color:#bfbdd2;border-radius:10px}
+.levels button:hover{background:var(--card)}
+.levels .chosen,.levels .chosen:hover{background:#30254e;color:#d6c2ff}
+.problem .checkpoint{margin:15px 0 24px;padding:16px 18px;border:1px solid #363448;background:#191928;border-radius:13px}
+.checkpoint .ghost{margin-top:12px}
+.checkpoint summary{font-size:15px}
+#stepFeedback.good{color:var(--green)}
+#stepFeedback.bad{color:#ffa385}
+.sketch{background:#0e0e18;border-radius:14px;padding:14px}
+.sketch text{font-size:14px;fill:#dddbea}
+@media(max-width:720px){.training{align-items:stretch;flex-direction:column;padding:18px}.levels button{font-size:14px;padding:8px 11px}.training>div{gap:12px}.training h3{font-size:16px}.filters input{flex-basis:100%}.problem .checkpoint{padding:12px}}
